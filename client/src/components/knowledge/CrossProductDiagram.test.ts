@@ -113,14 +113,14 @@ describe("CrossProductDiagram exact numerical model", () => {
     }
   );
 
-  it("rejects nonfinite, noninteger, out-of-bounds, and overflow inputs", () => {
+  it("rejects nonfinite, non-quarter-grid, out-of-bounds, and overflow inputs", () => {
     expect(() => createCrossProductModel([NaN, 0, 0], [0, 1, 0])).toThrow(
       RangeError
     );
     expect(() => createCrossProductModel([Infinity, 0, 0], [0, 1, 0])).toThrow(
       RangeError
     );
-    expect(() => createCrossProductModel([0.5, 0, 0], [0, 1, 0])).toThrow(
+    expect(() => createCrossProductModel([0.1, 0, 0], [0, 1, 0])).toThrow(
       RangeError
     );
     expect(() => createCrossProductModel([5, 0, 0], [0, 1, 0])).toThrow(

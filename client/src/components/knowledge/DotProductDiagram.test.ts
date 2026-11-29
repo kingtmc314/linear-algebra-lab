@@ -262,9 +262,9 @@ describe("DotProductDiagram lesson and SVG contract", () => {
       createElement(DotProductDiagram, { lang: "en", variant: "vec-dot" })
     );
     expect(html).toContain('data-testid="knowledge-dot-product"');
-    expect(html).toContain('viewBox="0 0 560 340"');
+    expect(html).toContain('viewBox="0 0 560 560"');
     expect(html).toContain('width="100%"');
-    expect(html).toContain('role="img"');
+    expect(html).toContain('role="group"');
     expect(html).toContain("<title");
     expect(html).toContain("<desc");
     expect(html).toContain("Separate 2D numerical demo");

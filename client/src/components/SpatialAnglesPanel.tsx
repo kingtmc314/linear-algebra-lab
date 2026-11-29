@@ -412,398 +412,479 @@ export default function SpatialAnglesPanel() {
         </p>
       </div>
       <div
-        className="flex flex-wrap gap-2"
-        role="group"
-        aria-label={text(lang, "Choose angle type", "選擇夾角類型")}
+        data-testid="spatial-input-animation-layout"
+        className="grid min-w-0 grid-cols-1 items-start gap-5 min-[1100px]:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]"
       >
-        {(["plane-plane", "line-plane"] as Mode[]).map(value => (
-          <Button
-            type="button"
-            key={value}
-            variant={mode === value ? "default" : "outline"}
-            aria-pressed={mode === value}
-            className="min-h-11"
-            onClick={() => {
-              setMode(value);
-              setVisibleStep(5);
-            }}
+        <section
+          data-testid="spatial-input-column"
+          aria-label={text(lang, "Input data and selections", "輸入數據與選擇")}
+          className="min-w-0 space-y-4"
+        >
+          <h3 className="text-sm font-semibold text-foreground">
+            {text(lang, "Input data and selections", "輸入數據與選擇")}
+          </h3>
+          <div
+            className="flex flex-wrap gap-2"
+            role="group"
+            aria-label={text(lang, "Choose angle type", "選擇夾角類型")}
           >
-            {value === "plane-plane"
-              ? text(lang, "Two planes", "兩平面夾角")
-              : text(lang, "Line & plane", "直線與平面夾角")}
-          </Button>
-        ))}
-      </div>
-      <div
-        className="flex flex-wrap items-center gap-2"
-        role="group"
-        aria-label={text(lang, "Point-based examples", "已知點範例")}
-      >
-        <span className="mr-1 text-xs font-semibold text-muted-foreground">
-          {text(lang, "Examples", "範例")}
-        </span>
-        {(Object.keys(presetLabels) as PointPreset[]).map(which => (
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            key={which}
-            className="min-h-11 max-w-full whitespace-normal text-left text-xs"
-            onClick={() => loadPreset(which)}
+            {(["plane-plane", "line-plane"] as Mode[]).map(value => (
+              <Button
+                type="button"
+                key={value}
+                variant={mode === value ? "default" : "outline"}
+                aria-pressed={mode === value}
+                className="min-h-11"
+                onClick={() => {
+                  setMode(value);
+                  setVisibleStep(5);
+                }}
+              >
+                {value === "plane-plane"
+                  ? text(lang, "Two planes", "兩平面夾角")
+                  : text(lang, "Line & plane", "直線與平面夾角")}
+              </Button>
+            ))}
+          </div>
+          <div
+            className="flex flex-wrap items-center gap-2"
+            role="group"
+            aria-label={text(lang, "Point-based examples", "已知點範例")}
           >
-            {text(lang, ...presetLabels[which])}
-          </Button>
-        ))}
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          className="min-h-11 max-w-full whitespace-normal border-primary/30 text-left text-xs text-primary"
-          data-testid="normal-concept-demo"
-          onClick={() => {
-            setMode("plane-plane");
-            loadPreset("sloping");
-            requestAnimationFrame(() => {
-              const container = normalConceptRef.current;
-              const details = container?.querySelector("details");
-              if (details) details.open = true;
-              container?.scrollIntoView({ behavior: "auto", block: "start" });
-              details?.querySelector("summary")?.focus({ preventScroll: true });
-            });
-          }}
-        >
-          {text(
-            lang,
-            "Normal-angle demo · 45° / 135°",
-            "法向量面角示範 · 45°／135°"
-          )}
-        </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant="ghost"
-          className="min-h-11 gap-1.5 text-xs"
-          onClick={() => {
-            loadPreset("right");
-            setApproximate(false);
-          }}
-        >
-          <RotateCcw size={13} aria-hidden="true" />
-          {text(lang, "Reset", "重設")}
-        </Button>
-      </div>
-
-      <fieldset
-        className="min-w-0 rounded-xl border border-border bg-card p-3 sm:p-4"
-        aria-describedby={poolHelpId}
-      >
-        <legend className="px-1.5 text-sm font-semibold">
-          {text(lang, "Shared given points", "共用已知點")} ·{" "}
-          {draft.points.length} {text(lang, "points", "點")}
-        </legend>
-        <p
-          id={poolHelpId}
-          className="mb-4 text-xs leading-relaxed text-muted-foreground"
-        >
-          {text(
-            lang,
-            "Keep 4–26 points in one shared pool. Names may be A–Z or lowercase Greek letters and must be unique. Renaming a point preserves every selection. Coordinates accept finite decimals or scientific notation exactly as typed (up to 24 significant digits); |value| ≤ 10⁶, and nonzero |value| ≥ 10⁻¹².",
-            "共用點池保留 4–26 個點，每點只輸入一次。名稱可用 A–Z 或小寫希臘字母，不可重複；改名不會改變選擇。座標接受有限小數或科學記數法，按原文精確計算（最多 24 位有效數字）；|數值| ≤ 10⁶，非零 |數值| ≥ 10⁻¹²。"
-          )}
-        </p>
-        <div className="space-y-3">
-          {draft.points.map((point, pointIndex) => (
-            <div
-              key={point.id}
-              className="grid min-w-0 grid-cols-[minmax(0,1fr)_44px] items-end gap-2 rounded-lg border border-border/70 bg-background/50 p-2.5 sm:grid-cols-[5rem_minmax(0,1fr)_44px]"
+            <span className="mr-1 text-xs font-semibold text-muted-foreground">
+              {text(lang, "Examples", "範例")}
+            </span>
+            {(Object.keys(presetLabels) as PointPreset[]).map(which => (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                key={which}
+                className="min-h-11 max-w-full whitespace-normal text-left text-xs"
+                onClick={() => loadPreset(which)}
+              >
+                {text(lang, ...presetLabels[which])}
+              </Button>
+            ))}
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="min-h-11 max-w-full whitespace-normal border-primary/30 text-left text-xs text-primary"
+              data-testid="normal-concept-demo"
+              onClick={() => {
+                setMode("plane-plane");
+                loadPreset("sloping");
+                requestAnimationFrame(() => {
+                  const container = normalConceptRef.current;
+                  const details = container?.querySelector("details");
+                  if (details) details.open = true;
+                  container?.scrollIntoView({
+                    behavior: "auto",
+                    block: "start",
+                  });
+                  details
+                    ?.querySelector("summary")
+                    ?.focus({ preventScroll: true });
+                });
+              }}
             >
-              <label className="min-w-0 space-y-1">
-                <span className="block text-[11px] text-muted-foreground">
-                  {text(lang, "Point name", "點名稱")}
-                </span>
-                <input
-                  type="text"
-                  aria-label={`Point ${point.label || pointIndex + 1} label`}
-                  aria-describedby={poolHelpId}
-                  autoComplete="off"
-                  spellCheck={false}
-                  value={point.label}
-                  onChange={event =>
-                    editPoint(point.id, { label: event.target.value })
-                  }
-                  className={fieldClass}
-                />
-              </label>
-              <div className="col-span-2 row-start-2 grid min-w-0 grid-cols-3 gap-2 sm:col-span-1 sm:col-start-2 sm:row-start-1">
-                {axes.map((axis, coordinateIndex) => (
-                  <label key={axis} className="min-w-0 space-y-1">
-                    <span className="block text-[11px] font-mono text-muted-foreground">
-                      {axis}
+              {text(
+                lang,
+                "Normal-angle demo · 45° / 135°",
+                "法向量面角示範 · 45°／135°"
+              )}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              className="min-h-11 gap-1.5 text-xs"
+              onClick={() => {
+                loadPreset("right");
+                setApproximate(false);
+              }}
+            >
+              <RotateCcw size={13} aria-hidden="true" />
+              {text(lang, "Reset", "重設")}
+            </Button>
+          </div>
+
+          <fieldset
+            className="min-w-0 rounded-xl border border-border bg-card p-3 sm:p-4"
+            aria-describedby={poolHelpId}
+          >
+            <legend className="px-1.5 text-sm font-semibold">
+              {text(lang, "Shared given points", "共用已知點")} ·{" "}
+              {draft.points.length} {text(lang, "points", "點")}
+            </legend>
+            <p
+              id={poolHelpId}
+              className="mb-4 text-xs leading-relaxed text-muted-foreground"
+            >
+              {text(
+                lang,
+                "Keep 4–26 points in one shared pool. Names may be A–Z or lowercase Greek letters and must be unique. Renaming a point preserves every selection. Coordinates accept finite decimals or scientific notation exactly as typed (up to 24 significant digits); |value| ≤ 10⁶, and nonzero |value| ≥ 10⁻¹².",
+                "共用點池保留 4–26 個點，每點只輸入一次。名稱可用 A–Z 或小寫希臘字母，不可重複；改名不會改變選擇。座標接受有限小數或科學記數法，按原文精確計算（最多 24 位有效數字）；|數值| ≤ 10⁶，非零 |數值| ≥ 10⁻¹²。"
+              )}
+            </p>
+            <div className="min-w-0 space-y-3 min-[1100px]:max-h-[26rem] min-[1100px]:overflow-y-auto min-[1100px]:pr-1">
+              {draft.points.map((point, pointIndex) => (
+                <div
+                  key={point.id}
+                  className="grid min-w-0 grid-cols-[minmax(0,1fr)_44px] items-end gap-2 rounded-lg border border-border/70 bg-background/50 p-2.5 sm:grid-cols-[5rem_minmax(0,1fr)_44px]"
+                >
+                  <label className="min-w-0 space-y-1">
+                    <span className="block text-[11px] text-muted-foreground">
+                      {text(lang, "Point name", "點名稱")}
                     </span>
                     <input
                       type="text"
-                      inputMode="decimal"
-                      aria-label={`${point.label}: ${axis}`}
+                      aria-label={`Point ${point.label || pointIndex + 1} label`}
+                      aria-describedby={poolHelpId}
                       autoComplete="off"
                       spellCheck={false}
-                      value={point.coordinates[coordinateIndex]}
-                      onChange={event => {
-                        const coordinates = [
-                          ...point.coordinates,
-                        ] as EditableVec;
-                        coordinates[coordinateIndex] = event.target.value;
-                        editPoint(point.id, { coordinates });
-                      }}
+                      value={point.label}
+                      onChange={event =>
+                        editPoint(point.id, { label: event.target.value })
+                      }
                       className={fieldClass}
                     />
                   </label>
-                ))}
-              </div>
-              <Button
-                type="button"
-                size="icon"
-                variant="ghost"
-                className="col-start-2 row-start-1 min-h-11 min-w-11 text-muted-foreground sm:col-start-3"
-                disabled={draft.points.length <= 4}
-                aria-label={text(
-                  lang,
-                  `Remove point ${point.label || pointIndex + 1}`,
-                  `刪除點 ${point.label || pointIndex + 1}`
-                )}
-                title={
-                  draft.points.length <= 4
-                    ? text(
-                        lang,
-                        "At least four given points are required",
-                        "至少保留四個已知點"
-                      )
-                    : text(
-                        lang,
-                        "Remove this point and its selections",
-                        "刪除此點及其選擇"
-                      )
-                }
-                onClick={() => removePoint(point.id)}
-              >
-                <Trash2 size={16} aria-hidden="true" />
-              </Button>
-            </div>
-          ))}
-        </div>
-        <div className="mt-3 flex flex-wrap items-center gap-3">
-          <Button
-            type="button"
-            variant="outline"
-            className="min-h-11 gap-1.5"
-            disabled={draft.points.length >= 26}
-            onClick={addPoint}
-          >
-            <Plus size={16} aria-hidden="true" />
-            {text(lang, "Add given point", "新增已知點")}
-          </Button>
-          <span className="text-xs text-muted-foreground">
-            {text(lang, "Minimum 4 · maximum 26", "最少 4 點 · 最多 26 點")}
-          </span>
-        </div>
-        {removalNotice && (
-          <p
-            role="status"
-            className="mt-3 text-xs leading-relaxed text-muted-foreground"
-          >
-            {removalNotice.used
-              ? text(
-                  lang,
-                  `Point ${removalNotice.label} was removed from the pool and all selections. Re-select any missing plane vertices or line endpoints below.`,
-                  `點 ${removalNotice.label} 已從點池及所有選擇中刪除。請於下方補選不足的平面頂點或直線端點。`
-                )
-              : text(
-                  lang,
-                  `Point ${removalNotice.label} was removed.`,
-                  `已刪除點 ${removalNotice.label}。`
-                )}
-          </p>
-        )}
-      </fieldset>
-
-      <div className="grid min-w-0 items-start gap-4 md:grid-cols-2">
-        <SelectedPointPlane
-          points={draft.points}
-          selected={draft.plane1}
-          lang={lang}
-          title={
-            mode === "plane-plane"
-              ? text(lang, "Plane Π₁", "平面 Π₁")
-              : text(lang, "Plane Π", "平面 Π")
-          }
-          onChange={plane1 => {
-            setDraft(previous => ({ ...previous, plane1 }));
-            setVisibleStep(5);
-          }}
-        />
-        {mode === "plane-plane" ? (
-          <SelectedPointPlane
-            points={draft.points}
-            selected={draft.plane2}
-            lang={lang}
-            title={text(lang, "Plane Π₂", "平面 Π₂")}
-            onChange={plane2 => {
-              setDraft(previous => ({ ...previous, plane2 }));
-              setVisibleStep(5);
-            }}
-          />
-        ) : (
-          <fieldset className="min-w-0 rounded-xl border border-border bg-card p-4">
-            <legend className="px-1.5 text-sm font-semibold">
-              {text(lang, "Line ℓ", "直線 ℓ")}
-            </legend>
-            <p className="mb-3 text-xs leading-relaxed text-muted-foreground">
-              {text(
-                lang,
-                "Choose two distinct given points. The endpoints do not have to be among the plane's selected vertices. Construct the line vector by subtracting the start point from the end point.",
-                "選擇兩個不同的已知點，端點不必屬於平面的已選頂點。用終點減起點構造直線方向向量。"
-              )}
-            </p>
-            <div className="grid grid-cols-2 gap-3">
-              {([0, 1] as const).map(endpoint => (
-                <label key={endpoint} className="min-w-0 space-y-1">
-                  <span className="block text-xs text-muted-foreground">
-                    {endpoint === 0
-                      ? text(lang, "Start point", "起點")
-                      : text(lang, "End point", "終點")}
-                  </span>
-                  <select
-                    aria-label={
-                      endpoint === 0 ? "Line start point" : "Line end point"
-                    }
-                    value={draft.line[endpoint]}
-                    onChange={event => {
-                      const line = [...draft.line] as [string, string];
-                      line[endpoint] = event.target.value;
-                      setDraft(previous => ({ ...previous, line }));
-                      setVisibleStep(5);
-                    }}
-                    className={fieldClass}
-                  >
-                    <option value="">
-                      {text(lang, "Choose point", "請選點")}
-                    </option>
-                    {draft.points.map((point, index) => (
-                      <option key={point.id} value={point.id}>
-                        {point.label ||
-                          text(lang, `Point ${index + 1}`, `點 ${index + 1}`)}
-                      </option>
+                  <div className="col-span-2 row-start-2 grid min-w-0 grid-cols-3 gap-2 sm:col-span-1 sm:col-start-2 sm:row-start-1">
+                    {axes.map((axis, coordinateIndex) => (
+                      <label key={axis} className="min-w-0 space-y-1">
+                        <span className="block text-[11px] font-mono text-muted-foreground">
+                          {axis}
+                        </span>
+                        <input
+                          type="text"
+                          inputMode="decimal"
+                          aria-label={`${point.label}: ${axis}`}
+                          autoComplete="off"
+                          spellCheck={false}
+                          value={point.coordinates[coordinateIndex]}
+                          onChange={event => {
+                            const coordinates = [
+                              ...point.coordinates,
+                            ] as EditableVec;
+                            coordinates[coordinateIndex] = event.target.value;
+                            editPoint(point.id, { coordinates });
+                          }}
+                          className={fieldClass}
+                        />
+                      </label>
                     ))}
-                  </select>
-                </label>
+                  </div>
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="ghost"
+                    className="col-start-2 row-start-1 min-h-11 min-w-11 text-muted-foreground sm:col-start-3"
+                    disabled={draft.points.length <= 4}
+                    aria-label={text(
+                      lang,
+                      `Remove point ${point.label || pointIndex + 1}`,
+                      `刪除點 ${point.label || pointIndex + 1}`
+                    )}
+                    title={
+                      draft.points.length <= 4
+                        ? text(
+                            lang,
+                            "At least four given points are required",
+                            "至少保留四個已知點"
+                          )
+                        : text(
+                            lang,
+                            "Remove this point and its selections",
+                            "刪除此點及其選擇"
+                          )
+                    }
+                    onClick={() => removePoint(point.id)}
+                  >
+                    <Trash2 size={16} aria-hidden="true" />
+                  </Button>
+                </div>
               ))}
             </div>
-            <p className="mt-3 text-sm font-medium text-primary">
-              {text(lang, "Selected line", "已選直線")} ·{" "}
-              {draft.line
-                .map(
-                  id =>
-                    draft.points.find(point => point.id === id)?.label || "—"
-                )
-                .join(" → ")}
-            </p>
-          </fieldset>
-        )}
-      </div>
-      <div className="flex flex-wrap gap-x-5 gap-y-2">
-        {mode === "plane-plane" && (
-          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={supplementary}
-              onChange={event => setSupplementary(event.target.checked)}
-              className="h-4 w-4 accent-primary"
-            />
-            {text(
-              lang,
-              "Show supplementary opening π − θ",
-              "顯示補角開口 π − θ"
-            )}
-          </label>
-        )}
-        <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={approximate}
-            onChange={event => setApproximate(event.target.checked)}
-            className="h-4 w-4 accent-primary"
-          />
-          {text(lang, "Also show a decimal approximation", "另顯示小數近似值")}
-        </label>
-      </div>
-      {evaluation.error && (
-        <div
-          role="alert"
-          className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
-        >
-          {evaluation.error}
-        </div>
-      )}
-      {angle && (
-        <div
-          className="rounded-xl border border-primary/25 bg-card p-4 sm:p-5"
-          aria-live="polite"
-          aria-atomic="true"
-        >
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold text-primary">
-              {text(lang, "Exact result", "精確結果")}
-            </h3>
-            <span className="text-xs text-muted-foreground">
-              {mode === "line-plane"
-                ? text(
-                    lang,
-                    "Line–plane angle, not normal angle",
-                    "直線與平面夾角，並非法向量夾角"
-                  )
-                : selectedSupplement
-                  ? text(lang, "Supplementary opening selected", "已選補角開口")
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <Button
+                type="button"
+                variant="outline"
+                className="min-h-11 gap-1.5"
+                disabled={draft.points.length >= 26}
+                onClick={addPoint}
+              >
+                <Plus size={16} aria-hidden="true" />
+                {text(lang, "Add given point", "新增已知點")}
+              </Button>
+              <span className="text-xs text-muted-foreground">
+                {text(lang, "Minimum 4 · maximum 26", "最少 4 點 · 最多 26 點")}
+              </span>
+            </div>
+            {removalNotice && (
+              <p
+                role="status"
+                className="mt-3 text-xs leading-relaxed text-muted-foreground"
+              >
+                {removalNotice.used
+                  ? text(
+                      lang,
+                      `Point ${removalNotice.label} was removed from the pool and all selections. Re-select any missing plane vertices or line endpoints below.`,
+                      `點 ${removalNotice.label} 已從點池及所有選擇中刪除。請於下方補選不足的平面頂點或直線端點。`
+                    )
                   : text(
                       lang,
-                      "Smaller dihedral angle · 0° to 90°",
-                      "較小二面角 · 0° 至 90°"
+                      `Point ${removalNotice.label} was removed.`,
+                      `已刪除點 ${removalNotice.label}。`
                     )}
-            </span>
-          </div>
-          <div className="overflow-x-auto">
-            <KatexRenderer
-              displayMode
-              latex={
-                selectedSupplement
-                  ? `\\theta_s=\\pi-\\theta=${angle.supplementaryLatex}`
-                  : `\\theta=${angle.angleLatex}`
-              }
-            />
-          </div>
-          {approximate && (
-            <p className="mt-2 text-center font-mono text-xs text-muted-foreground">
-              {text(lang, "Approximation only", "僅為近似值")} ·{" "}
-              {selectedSupplement ? "θₛ" : "θ"} ≈{" "}
-              {(selectedSupplement
-                ? 180 - angle.degrees
-                : angle.degrees
-              ).toFixed(6)}
-              °
-            </p>
-          )}
-        </div>
-      )}
-
-      <div className="overflow-hidden rounded-xl border border-border bg-card">
-        <div className="border-b border-border px-4 py-3">
-          <h3 className="text-sm font-semibold">
-            {text(
-              lang,
-              "3D geometry · synchronized with six vector stages",
-              "3D 幾何 · 與六階段向量推導同步"
+              </p>
             )}
-          </h3>
+          </fieldset>
+
+          <div className="grid min-w-0 items-start gap-4">
+            <SelectedPointPlane
+              points={draft.points}
+              selected={draft.plane1}
+              lang={lang}
+              title={
+                mode === "plane-plane"
+                  ? text(lang, "Plane Π₁", "平面 Π₁")
+                  : text(lang, "Plane Π", "平面 Π")
+              }
+              onChange={plane1 => {
+                setDraft(previous => ({ ...previous, plane1 }));
+                setVisibleStep(5);
+              }}
+            />
+            {mode === "plane-plane" ? (
+              <SelectedPointPlane
+                points={draft.points}
+                selected={draft.plane2}
+                lang={lang}
+                title={text(lang, "Plane Π₂", "平面 Π₂")}
+                onChange={plane2 => {
+                  setDraft(previous => ({ ...previous, plane2 }));
+                  setVisibleStep(5);
+                }}
+              />
+            ) : (
+              <fieldset className="min-w-0 rounded-xl border border-border bg-card p-4">
+                <legend className="px-1.5 text-sm font-semibold">
+                  {text(lang, "Line ℓ", "直線 ℓ")}
+                </legend>
+                <p className="mb-3 text-xs leading-relaxed text-muted-foreground">
+                  {text(
+                    lang,
+                    "Choose two distinct given points. The endpoints do not have to be among the plane's selected vertices. Construct the line vector by subtracting the start point from the end point.",
+                    "選擇兩個不同的已知點，端點不必屬於平面的已選頂點。用終點減起點構造直線方向向量。"
+                  )}
+                </p>
+                <div className="grid grid-cols-2 gap-3">
+                  {([0, 1] as const).map(endpoint => (
+                    <label key={endpoint} className="min-w-0 space-y-1">
+                      <span className="block text-xs text-muted-foreground">
+                        {endpoint === 0
+                          ? text(lang, "Start point", "起點")
+                          : text(lang, "End point", "終點")}
+                      </span>
+                      <select
+                        aria-label={
+                          endpoint === 0 ? "Line start point" : "Line end point"
+                        }
+                        value={draft.line[endpoint]}
+                        onChange={event => {
+                          const line = [...draft.line] as [string, string];
+                          line[endpoint] = event.target.value;
+                          setDraft(previous => ({ ...previous, line }));
+                          setVisibleStep(5);
+                        }}
+                        className={fieldClass}
+                      >
+                        <option value="">
+                          {text(lang, "Choose point", "請選點")}
+                        </option>
+                        {draft.points.map((point, index) => (
+                          <option key={point.id} value={point.id}>
+                            {point.label ||
+                              text(
+                                lang,
+                                `Point ${index + 1}`,
+                                `點 ${index + 1}`
+                              )}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  ))}
+                </div>
+                <p className="mt-3 text-sm font-medium text-primary">
+                  {text(lang, "Selected line", "已選直線")} ·{" "}
+                  {draft.line
+                    .map(
+                      id =>
+                        draft.points.find(point => point.id === id)?.label ||
+                        "—"
+                    )
+                    .join(" → ")}
+                </p>
+              </fieldset>
+            )}
+          </div>
+          <div className="flex min-w-0 flex-wrap gap-x-5 gap-y-2">
+            {mode === "plane-plane" && (
+              <label className="flex min-h-11 min-w-0 cursor-pointer items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={supplementary}
+                  onChange={event => setSupplementary(event.target.checked)}
+                  className="h-4 w-4 shrink-0 accent-primary"
+                />
+                {text(
+                  lang,
+                  "Show supplementary opening π − θ",
+                  "顯示補角開口 π − θ"
+                )}
+              </label>
+            )}
+            <label className="flex min-h-11 min-w-0 cursor-pointer items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={approximate}
+                onChange={event => setApproximate(event.target.checked)}
+                className="h-4 w-4 shrink-0 accent-primary"
+              />
+              {text(
+                lang,
+                "Also show a decimal approximation",
+                "另顯示小數近似值"
+              )}
+            </label>
+          </div>
+          {evaluation.error && (
+            <div
+              role="alert"
+              className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
+            >
+              {evaluation.error}
+            </div>
+          )}
+        </section>
+        <section
+          data-testid="spatial-animation-column"
+          aria-label={text(
+            lang,
+            "Animated geometry and derivation",
+            "動畫幾何與推導"
+          )}
+          className="min-w-0 space-y-4"
+        >
+          <div className="overflow-hidden rounded-xl border border-border bg-card">
+            <div className="border-b border-border px-4 py-3">
+              <h3 className="text-sm font-semibold">
+                {text(
+                  lang,
+                  "3D geometry · synchronized with six vector stages",
+                  "3D 幾何 · 與六階段向量推導同步"
+                )}
+              </h3>
+            </div>
+            {/* Keep the shared camera/controller mounted even during an incomplete edit.
+            Clear all traces and cover the chart rather than presenting old geometry. */}
+            <div className="relative min-w-0 p-2 sm:p-3">
+              <div
+                aria-hidden={!result || undefined}
+                inert={!result ? true : undefined}
+              >
+                <Plot3DScene
+                  data={scene.data}
+                  boundsData={fullScene.data}
+                  layout={scene.layout}
+                  lang={lang}
+                  uirevision="plot3d-scene"
+                  name={text(lang, "Spatial angle geometry", "空間夾角幾何")}
+                />
+              </div>
+              {!result && (
+                <div className="absolute inset-0 flex items-center justify-center bg-background px-5 py-8 text-center text-sm leading-relaxed text-muted-foreground">
+                  <p>
+                    {text(
+                      lang,
+                      "The 3D construction is hidden until the points and selections are valid. Correct the input; your camera view is preserved.",
+                      "點與選擇有效後才顯示 3D 構造。請修正輸入數據；原有視角會保留。"
+                    )}
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+          {result && (
+            <StepDisplay
+              steps={steps}
+              title={text(
+                lang,
+                "Six-stage vector derivation & variable definitions",
+                "六階段向量推導與變量定義"
+              )}
+              onStepChange={onStepChange}
+            />
+          )}
+          {angle && (
+            <div
+              className="rounded-xl border border-primary/25 bg-card p-4 sm:p-5"
+              aria-live="polite"
+              aria-atomic="true"
+            >
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold text-primary">
+                  {text(lang, "Exact result", "精確結果")}
+                </h3>
+                <span className="text-xs text-muted-foreground">
+                  {mode === "line-plane"
+                    ? text(
+                        lang,
+                        "Line–plane angle, not normal angle",
+                        "直線與平面夾角，並非法向量夾角"
+                      )
+                    : selectedSupplement
+                      ? text(
+                          lang,
+                          "Supplementary opening selected",
+                          "已選補角開口"
+                        )
+                      : text(
+                          lang,
+                          "Smaller dihedral angle · 0° to 90°",
+                          "較小二面角 · 0° 至 90°"
+                        )}
+                </span>
+              </div>
+              <div className="overflow-x-auto">
+                <KatexRenderer
+                  displayMode
+                  latex={
+                    selectedSupplement
+                      ? `\\theta_s=\\pi-\\theta=${angle.supplementaryLatex}`
+                      : `\\theta=${angle.angleLatex}`
+                  }
+                />
+              </div>
+              {approximate && (
+                <p className="mt-2 text-center font-mono text-xs text-muted-foreground">
+                  {text(lang, "Approximation only", "僅為近似值")} ·{" "}
+                  {selectedSupplement ? "θₛ" : "θ"} ≈{" "}
+                  {(selectedSupplement
+                    ? 180 - angle.degrees
+                    : angle.degrees
+                  ).toFixed(6)}
+                  °
+                </p>
+              )}
+            </div>
+          )}
+
           {definitions.length > 0 && (
-            <div className="mt-2 space-y-1 overflow-x-auto text-xs text-muted-foreground">
+            <div className="min-w-0 space-y-1 overflow-x-auto rounded-xl border border-border bg-card p-4 text-xs text-muted-foreground">
               {definitions.map((latex, index) => (
                 <div key={index}>
                   <KatexRenderer latex={latex} />
@@ -811,60 +892,21 @@ export default function SpatialAnglesPanel() {
               ))}
             </div>
           )}
-        </div>
-        {/* Keep the shared camera/controller mounted even during an incomplete edit.
-            Clear all traces and cover the chart rather than presenting old geometry. */}
-        <div className="relative min-w-0 p-2 sm:p-3">
-          <div
-            aria-hidden={!result || undefined}
-            inert={!result ? true : undefined}
-          >
-            <Plot3DScene
-              data={scene.data}
-              boundsData={fullScene.data}
-              layout={scene.layout}
-              lang={lang}
-              uirevision="plot3d-scene"
-              name={text(lang, "Spatial angle geometry", "空間夾角幾何")}
-            />
-          </div>
-          {!result && (
-            <div className="absolute inset-0 flex items-center justify-center bg-background px-5 py-8 text-center text-sm leading-relaxed text-muted-foreground">
+          {result && (
+            <div className="flex items-start gap-2 rounded-xl border border-border bg-secondary/30 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
+              <Info size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
               <p>
+                {scene.note}{" "}
                 {text(
                   lang,
-                  "The 3D construction is hidden until the points and selections are valid. Correct the input above; your camera view is preserved.",
-                  "點與選擇有效後才顯示 3D 構造。請修正上方輸入；原有視角會保留。"
+                  "Point labels refer to the shared given points. Finite vertex outlines represent infinite planes. Vectors constructed from the actual points retain their lengths; only arrows explicitly marked as directions are scaled. Use the shared 3D controls for desktop or touch navigation.",
+                  "點標籤均對應共用已知點。有限頂點輪廓代表無限平面。由實際點構造的向量保留其長度；只有明確標示方向的箭頭才縮放。可用共用 3D 控制於桌面或觸控裝置操作。"
                 )}
               </p>
             </div>
           )}
-        </div>
-        {result && (
-          <div className="flex items-start gap-2 border-t border-border bg-secondary/30 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
-            <Info size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
-            <p>
-              {scene.note}{" "}
-              {text(
-                lang,
-                "Point labels refer to the shared given points. Finite vertex outlines represent infinite planes. Vectors constructed from the actual points retain their lengths; only arrows explicitly marked as directions are scaled. Use the shared 3D controls for desktop or touch navigation.",
-                "點標籤均對應共用已知點。有限頂點輪廓代表無限平面。由實際點構造的向量保留其長度；只有明確標示方向的箭頭才縮放。可用共用 3D 控制於桌面或觸控裝置操作。"
-              )}
-            </p>
-          </div>
-        )}
+        </section>
       </div>
-      {result && (
-        <StepDisplay
-          steps={steps}
-          title={text(
-            lang,
-            "Six-stage vector derivation & variable definitions",
-            "六階段向量推導與變量定義"
-          )}
-          onStepChange={onStepChange}
-        />
-      )}
       {result && mode === "plane-plane" && (
         <div ref={normalConceptRef} className="min-w-0 scroll-mt-24">
           <PlaneNormalConcept

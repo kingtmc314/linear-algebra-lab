@@ -20,16 +20,23 @@ interface LessonProps {
   controls?: ReactNode;
   testId: string;
   children: (frame: KnowledgeFrame) => ReactNode;
+  /** Opt into a stable SVG lifetime while live input changes the equations. */
+  interactionKey?: string | number;
+  /** Pointer gestures own the scene: pause and show complete geometry. */
+  interactionActive?: boolean;
+  /** Keyboard/input edits also pause without remounting the captured SVG. */
+  interactionRevision?: number;
+}
+
+export function knowledgePlayerIdentity(
+  props: Pick<LessonProps, "lang" | "steps" | "interactionKey">
+): string {
+  return `${props.lang}:${props.interactionKey === undefined ? JSON.stringify(props.steps) : `interaction:${props.interactionKey}`}`;
 }
 
 /** A numerical diagram and its current equation share one playback clock. */
 export default function AnimatedKnowledgeLesson(props: LessonProps) {
-  return (
-    <KnowledgePlayer
-      key={`${props.lang}:${JSON.stringify(props.steps)}`}
-      {...props}
-    />
-  );
+  return <KnowledgePlayer key={knowledgePlayerIdentity(props)} {...props} />;
 }
 
 function KnowledgePlayer({
@@ -39,6 +46,8 @@ function KnowledgePlayer({
   controls,
   testId,
   children,
+  interactionActive = false,
+  interactionRevision,
 }: LessonProps) {
   const zh = lang === "zh";
   const last = Math.max(0, steps.length - 1);
@@ -51,6 +60,12 @@ function KnowledgePlayer({
   const [speed, setSpeed] = useState(1);
   const [reduced, setReduced] = useState(false);
   const clock = useRef<number | null>(null);
+  useEffect(() => {
+    if (!interactionActive && interactionRevision === undefined) return;
+    clock.current = null;
+    setSettling(false);
+    setFrame({ stage: last, progress: 1, playing: false });
+  }, [interactionActive, interactionRevision, last]);
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     const sync = () => setReduced(media.matches);
@@ -69,7 +84,7 @@ function KnowledgePlayer({
     };
   }, []);
   useEffect(() => {
-    if ((!frame.playing && !settling) || document.hidden) {
+    if (interactionActive || (!frame.playing && !settling) || document.hidden) {
       clock.current = null;
       return;
     }
@@ -108,11 +123,20 @@ function KnowledgePlayer({
       window.cancelAnimationFrame(request);
       clock.current = null;
     };
-  }, [frame.playing, frame.stage, settling, speed, reduced, last]);
+  }, [
+    frame.playing,
+    frame.stage,
+    settling,
+    speed,
+    reduced,
+    last,
+    interactionActive,
+  ]);
   useEffect(() => {
     if (settling && frame.progress >= 1) setSettling(false);
   }, [settling, frame.progress]);
   const jump = (stage: number) => {
+    if (interactionActive) return;
     setFrame({
       stage: Math.max(0, Math.min(last, stage)),
       progress: reduced ? 1 : 0,
@@ -122,6 +146,7 @@ function KnowledgePlayer({
     clock.current = null;
   };
   const toggle = () => {
+    if (interactionActive) return;
     setSettling(false);
     clock.current = null;
     setFrame(previous =>
@@ -132,16 +157,21 @@ function KnowledgePlayer({
           : { ...previous, playing: true }
     );
   };
-  const step = steps[frame.stage];
+  // Show final geometry on the same render as pointerdown, before effects run.
+  const visibleFrame = interactionActive
+    ? { stage: last, progress: 1, playing: false }
+    : frame;
+  const step = steps[visibleFrame.stage];
   const description =
     step?.description ?? (zh ? step?.descriptionZh : step?.descriptionEn) ?? "";
   return (
     <section
       className="min-w-0 rounded-xl border border-primary/20 bg-background p-3 sm:p-4 space-y-3"
       data-testid={testId}
-      data-stage={frame.stage}
-      data-progress={frame.progress.toFixed(3)}
-      data-playing={frame.playing}
+      data-stage={visibleFrame.stage}
+      data-progress={visibleFrame.progress.toFixed(3)}
+      data-playing={visibleFrame.playing}
+      data-interacting={interactionActive}
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
@@ -151,7 +181,7 @@ function KnowledgePlayer({
           <h3 className="mt-1 text-base font-semibold">{title}</h3>
         </div>
         <span className="text-xs text-muted-foreground shrink-0">
-          {frame.stage + 1} / {steps.length}
+          {visibleFrame.stage + 1} / {steps.length}
         </span>
       </div>
       {controls && <div className="min-w-0 space-y-2">{controls}</div>}
@@ -160,7 +190,7 @@ function KnowledgePlayer({
           className="min-w-0 overflow-hidden rounded-lg border border-border bg-card"
           data-testid="knowledge-animation-scene"
         >
-          {children(frame)}
+          {children(visibleFrame)}
         </div>
         <div className="knowledge-lesson-aside">
           <div
@@ -171,8 +201,9 @@ function KnowledgePlayer({
             <button
               type="button"
               onClick={toggle}
+              disabled={interactionActive}
               aria-label={
-                frame.playing
+                visibleFrame.playing
                   ? zh
                     ? "暫停圖解"
                     : "Pause diagram"
@@ -182,12 +213,19 @@ function KnowledgePlayer({
               }
               className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-medium text-primary-foreground"
             >
-              {frame.playing ? <Pause size={14} /> : <Play size={14} />}
-              {frame.playing ? (zh ? "暫停" : "Pause") : zh ? "播放" : "Play"}
+              {visibleFrame.playing ? <Pause size={14} /> : <Play size={14} />}
+              {visibleFrame.playing
+                ? zh
+                  ? "暫停"
+                  : "Pause"
+                : zh
+                  ? "播放"
+                  : "Play"}
             </button>
             <button
               type="button"
               onClick={() => jump(0)}
+              disabled={interactionActive}
               aria-label={zh ? "重播圖解" : "Replay diagram"}
               className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs"
             >
@@ -197,7 +235,7 @@ function KnowledgePlayer({
             <button
               type="button"
               onClick={() => jump(frame.stage - 1)}
-              disabled={frame.stage === 0}
+              disabled={interactionActive || frame.stage === 0}
               aria-label={zh ? "圖解上一步" : "Previous diagram step"}
               className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-border bg-card px-3 text-xs disabled:opacity-40"
             >
@@ -207,7 +245,7 @@ function KnowledgePlayer({
             <button
               type="button"
               onClick={() => jump(frame.stage + 1)}
-              disabled={frame.stage === last}
+              disabled={interactionActive || frame.stage === last}
               aria-label={zh ? "圖解下一步" : "Next diagram step"}
               className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-border bg-card px-3 text-xs disabled:opacity-40"
             >
@@ -218,6 +256,7 @@ function KnowledgePlayer({
               {zh ? "速度" : "Speed"}
               <select
                 value={speed}
+                disabled={interactionActive}
                 onChange={e => {
                   setSpeed(Number(e.target.value));
                   clock.current = null;

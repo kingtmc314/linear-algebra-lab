@@ -37,13 +37,21 @@ function escapeHtml(s: string): string {
 function parseMixed(
   input: string
 ): Array<{ kind: "text" | "inline" | "display"; content: string }> {
-  const segments: Array<{ kind: "text" | "inline" | "display"; content: string }> = [];
-  const re = /\\\((.+?)\\\)|\\\[(.+?)\\\]/gs;
+  const segments: Array<{
+    kind: "text" | "inline" | "display";
+    content: string;
+  }> = [];
+  // A row break followed by '(' or '[' is NOT a math delimiter. In
+  // particular, cases/matrix rows can contain "\\\\(a...)" or "\\\\[2pt]".
+  const re = /(?<!\\)\\\((.+?)(?<!\\)\\\)|(?<!\\)\\\[(.+?)(?<!\\)\\\]/gs;
   let lastIndex = 0;
   let match: RegExpExecArray | null;
   while ((match = re.exec(input)) !== null) {
     if (match.index > lastIndex) {
-      segments.push({ kind: "text", content: input.slice(lastIndex, match.index) });
+      segments.push({
+        kind: "text",
+        content: input.slice(lastIndex, match.index),
+      });
     }
     if (match[1] !== undefined) {
       segments.push({ kind: "inline", content: match[1] });
@@ -66,8 +74,9 @@ export default function KatexRenderer({
   const html = useMemo(() => {
     if (!latex) return "";
     // Mixed text+math mode
-    if (/\\\(|\\\[/.test(latex)) {
-      return parseMixed(latex)
+    const segments = parseMixed(latex);
+    if (segments.some(seg => seg.kind !== "text")) {
+      return segments
         .map(seg => {
           if (seg.kind === "text") return escapeHtml(seg.content);
           if (seg.kind === "inline") return renderMath(seg.content, false);
@@ -80,9 +89,6 @@ export default function KatexRenderer({
   }, [latex, displayMode]);
 
   return (
-    <span
-      className={className}
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
+    <span className={className} dangerouslySetInnerHTML={{ __html: html }} />
   );
 }
